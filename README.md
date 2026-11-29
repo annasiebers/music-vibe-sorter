@@ -18,5 +18,6 @@ Tech Stack
 
 Future Plans
 - Automatically get a users playlist/liked songs list from spotify instead of a manual file export
-- Suggested vibe detection based on the artist/tempo
+- Suggested vibe detection based on the artist/tempo ->
+- [x] Implement a vibe suggestion feature based on most commonly assigned in the past
 - [x] Plain text terminal menu to something that looks nicer
