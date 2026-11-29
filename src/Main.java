@@ -65,7 +65,6 @@ public class Main {
 
     public static void viewAllSongs(PlaylistManager manager) {
         List<Song> songs = manager.getSongs();
-
         if (songs.isEmpty()) {
             System.out.println("No songs in the playlist.");
             return;
@@ -86,7 +85,8 @@ public class Main {
 
     public static void assignVibe(PlaylistManager manager, Scanner scanner) {
         viewAllSongs(manager);
-        if (manager.getSongs().isEmpty()) {
+        List<Song> songs = manager.getSongs();
+        if (songs.isEmpty()) {
             return;
         }
 
@@ -95,11 +95,17 @@ public class Main {
 
         try {
             int songNumber = Integer.parseInt(numberInput);
-            System.out.print("Enter a vibe for this song: ");
+            if (songNumber < 1 || songNumber > songs.size()) {
+                System.out.println("Song number out of range.");
+                return;
+            }
+
+            String suggested = suggestMostCommonVibe(songs);
+            System.out.println("Most common vibe so far: " + suggested);
+            System.out.print("Enter a vibe for this song (or press Enter to use \"" + suggested + "\"): ");
             String vibe = scanner.nextLine().trim();
             if (vibe.isEmpty()) {
-                System.out.println("Vibe cannot be blank.");
-                return;
+                vibe = suggested;
             }
 
             if (manager.setVibeAt(songNumber - 1, vibe)) {
@@ -142,6 +148,37 @@ public class Main {
             System.out.println("Wrote " + exportedCount + " song(s) to " + outputFile + ".");
         } catch (IOException e) {
             System.out.println("Failed to write " + outputFile + ": " + e.getMessage());
+        }
+    }
+
+    private static String suggestMostCommonVibe(List<Song> songs) {
+        String bestVibe = null;
+        int bestCount = 0;
+
+        for (int i = 0; i < songs.size(); i++) {
+            String currentVibe = songs.get(i).getVibe();
+            if (currentVibe != null && !currentVibe.trim().equals("") && !currentVibe.trim().equalsIgnoreCase("Unassigned")) {
+                String target = currentVibe.trim();
+                int count = 0;
+
+                for (int j = 0; j < songs.size(); j++) {
+                    String otherVibe = songs.get(j).getVibe();
+                    if (otherVibe != null && otherVibe.trim().equalsIgnoreCase(target)) {
+                        count++;
+                    }
+                }
+
+                if (count > bestCount) {
+                    bestCount = count;
+                    bestVibe = target;
+                }
+            }
+        }
+
+        if (bestVibe != null) {
+            return bestVibe;
+        } else {
+            return "none";
         }
     }
 }
