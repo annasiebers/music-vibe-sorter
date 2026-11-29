@@ -6,7 +6,6 @@ import java.util.Scanner;
  * Loads tracks from a text file and provides a menu to tag vibes,
  * filter songs, and export the filtered playlists.
  */
-
 public class Main {
     private static final String TRACKS_FILE = "tracks.txt";
 
@@ -17,7 +16,7 @@ public class Main {
             manager.loadTracks(TRACKS_FILE);
             System.out.println("Loaded " + manager.getSongs().size() + " tracks from " + TRACKS_FILE + ".");
         } catch (IOException e) {
-            System.out.println("Could not read" + TRACKS_FILE + ": " + e.getMessage());
+            System.out.println("Could not read " + TRACKS_FILE + ": " + e.getMessage());
             return;
         }
 
@@ -54,25 +53,35 @@ public class Main {
     }
 
     public static void printMenu() {
-        System.out.println("\n--- Music Vibe Sorter Menu ---");
-        System.out.println("1. View all songs");
-        System.out.println("2. Assign a vibe to a song");
-        System.out.println("3. Filter songs by vibe");
-        System.out.println("4. Export filtered list to a .txt file");
-        System.out.println("5. Quit");
+        ConsoleUI.printHeader("MUSIC VIBE SORTER MENU");
+        System.out.println("  1. View all songs");
+        System.out.println("  2. Assign a vibe to a song");
+        System.out.println("  3. Filter songs by vibe");
+        System.out.println("  4. Export filtered list to a .txt file");
+        System.out.println("  5. Quit");
+        System.out.println("------------------------------------------------------------");
         System.out.print("Enter choice: ");
     }
 
     public static void viewAllSongs(PlaylistManager manager) {
         List<Song> songs = manager.getSongs();
+
         if (songs.isEmpty()) {
             System.out.println("No songs in the playlist.");
             return;
         }
 
+        int taggedCount = 0;
         for (int i = 0; i < songs.size(); i++) {
-            System.out.println((i + 1) + ". " + songs.get(i));
+            String vibe = songs.get(i).getVibe();
+            if (vibe != null && !vibe.trim().equals("") && !vibe.trim().equalsIgnoreCase("Unassigned")) {
+                taggedCount++;
+            }
         }
+
+        ConsoleUI.printHeader("ALL TRACKS");
+        ConsoleUI.printSummary(songs.size(), taggedCount);
+        ConsoleUI.printTrackTable(songs);
     }
 
     public static void assignVibe(PlaylistManager manager, Scanner scanner) {
@@ -81,7 +90,7 @@ public class Main {
             return;
         }
 
-        System.out.println("Enter song number: ");
+        System.out.print("Enter song number: ");
         String numberInput = scanner.nextLine().trim();
 
         try {
@@ -94,12 +103,12 @@ public class Main {
             }
 
             if (manager.setVibeAt(songNumber - 1, vibe)) {
-                System.out.println("Song # " + songNumber + "'s vibe has been set to " + vibe + ".");
+                System.out.println("Song #" + songNumber + "'s vibe has been set to " + vibe + ".");
             } else {
                 System.out.println("Song number out of range.");
             }
         } catch (NumberFormatException e) {
-            System.out.println("Please enter a valid whole number");
+            System.out.println("Please enter a valid whole number.");
         }
     }
 
@@ -113,10 +122,8 @@ public class Main {
             return;
         }
 
-        System.out.println("Matching songs for \"" + vibe + "\":");
-        for (Song song : matches) {
-            System.out.println("- " + song);
-        }
+        ConsoleUI.printHeader("FILTERED BY VIBE: " + vibe);
+        ConsoleUI.printTrackTable(matches);
     }
 
     private static void exportPlaylist(PlaylistManager manager, Scanner scanner) {
@@ -127,7 +134,7 @@ public class Main {
             System.out.println("Vibe cannot be blank.");
             return;
         }
-        String makeValid = vibe.toLowerCase().replaceAll("[^a-z0-9_-]+", "_"); //gets rid of characters that shouldnt be used in filenames
+        String makeValid = vibe.toLowerCase().replaceAll("[^a-z0-9_-]+", "_");
         String outputFile = makeValid + ".txt";
 
         try {
